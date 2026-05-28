@@ -1,7 +1,7 @@
 {
   "identity": {
     "name": {
-      "value": "Tupac",
+      "value": "Carlos Daniel Anacachi",
       "updated": "2026-05-21"
     },
     "honorific": {
@@ -9,7 +9,7 @@
       "updated": "2026-05-17"
     },
     "name_spelling": {
-      "value": "T\u00fapac (with accent on U)",
+      "value": "Anacachi",
       "updated": "2026-05-17"
     },
     "city": {
@@ -19,12 +19,30 @@
     "mood": {
       "value": "festive",
       "updated": "2026-05-17"
+    },
+    "full_name_spelling": {
+      "value": "Carlos Daniel"
+    },
+    "last_name": {
+      "value": "Anacachi"
+    },
+    "Carlos Daniel Anacachi": {
+      "value": "Carlos Daniel Anacachi"
+    },
+    "full_name": {
+      "value": "Carlos Daniel Anacachi"
     }
   },
   "preferences": {
     "address_form": {
       "value": "Se\u00f1or",
       "updated": "2026-05-17"
+    },
+    "communication_style": {
+      "value": "minimal_speech"
+    },
+    "nickname": {
+      "value": "Carlos Daniel"
     }
   },
   "projects": {
@@ -35,5 +53,15 @@
   },
   "relationships": {},
   "wishes": {},
-  "notes": {}
+  "notes": {
+    "last_name": {
+      "value": "Anacachi"
+    },
+    "current_day": {
+      "value": "Wednesday"
+    },
+    "current_time": {
+      "value": "21:27 PM"
+    }
+  }
 }

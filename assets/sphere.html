@@ -3,49 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JARVIS Neural Core</title>
-    <!-- Material Symbols & Sora Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <title>JARVIS Orb</title>
     <style>
         :root {
-            --primary-fixed: #f59e0b;
-            --primary-fixed-dim: #78350f;
-            --primary-glow: rgba(245, 158, 11, 0.3);
-            --primary-ring-1-bg: rgba(245, 158, 11, 0.2);
-            --primary-ring-2-bg: rgba(245, 158, 11, 0.15);
+            --primary-fixed: #00e5ff;
+            --primary-fixed-dim: #0ea5e9;
+            --primary-glow: rgba(0, 217, 255, 0.34);
             --energy-level: 1.0;
             --glow-intensity: 0.6;
         }
 
-        /* Essential Utility Classes replacing Tailwind (saves ~100MB of RAM) */
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .items-start { align-items: flex-start; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
-        .font-mono { font-family: 'JetBrains Mono', Consolas, Monaco, 'Courier New', monospace; }
-        .font-bold { font-weight: bold; }
-        .opacity-50 { opacity: 0.5; }
-        .text-\[8px\] { font-size: 8px; }
-        .text-sm { font-size: 12px; }
-        .text-2xl { font-size: 24px; }
-        .tracking-widest { letter-spacing: 0.15em; }
-        .mt-0\.5 { margin-top: 2px; }
-        .px-2 { padding-left: 8px; padding-right: 8px; }
-        .py-2 { padding-top: 8px; padding-bottom: 8px; }
-        .w-\[74px\] { width: 74px; }
-        .h-\[74px\] { height: 74px; }
-        .w-\[96px\] { width: 96px; }
-        .h-\[96px\] { height: 96px; }
-        .w-\[78px\] { width: 78px; }
-        .h-\[78px\] { height: 78px; }
-        .rounded-full { border-radius: 9999px; }
-        .bg-\[var\(--primary-fixed\)\]\/20 { background-color: var(--primary-ring-1-bg); }
-        .bg-\[var\(--primary-fixed\)\]\/15 { background-color: var(--primary-ring-2-bg); }
-
+        html,
         body {
+            width: 100%;
+            height: 100%;
             margin: 0;
             padding: 0;
             background: transparent;
@@ -54,9 +25,9 @@
             user-select: none;
         }
 
-        #neural-core-container {
-            width: 100vw;
-            height: 100vh;
+        #orb-container {
+            width: 100%;
+            height: 100%;
             position: relative;
             display: flex;
             align-items: center;
@@ -68,7 +39,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            height: 48%; /* Centers the orb mathematically in the empty upper space above Bento Grid */
+            height: 48%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -95,7 +66,7 @@
             width: 75%;
             height: 75%;
             transform: translate(-50%, -50%);
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.22) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
             mix-blend-mode: screen;
@@ -114,7 +85,7 @@
 
         @keyframes ripple-out {
             0% { width: 0; height: 0; opacity: 1; transform: scale(1); }
-            100% { width: 100vw; height: 100vw; opacity: 0; border-width: 0px; transform: scale(1.5); }
+            100% { width: 100%; height: 100%; opacity: 0; border-width: 0px; transform: scale(1.5); }
         }
 
         .data-particle {
@@ -129,167 +100,18 @@
             z-index: 15;
         }
 
-        /* Active / Synaptic load stats overlays */
-        #synaptic-stats {
-            position: absolute;
-            top: 25px;
-            left: 25px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--primary-fixed);
-            opacity: 0.75;
-            pointer-events: none;
-            text-shadow: 0 0 8px var(--primary-glow);
-        }
-
-        /* Bottom Capsule Mic Control Bar (Replacing horizontal write bar!) */
-        #bottom-mic-panel {
-            display: none !important; /* Completely removed from interface as requested */
-        }
-
-        .mic-capsule {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            background: var(--capsule-bg, rgba(5, 20, 36, 0.85));
-            padding: 8px 24px;
-            border-radius: 9999px;
-            border: 1px solid rgba(0, 212, 255, 0.25);
-            pointer-events: auto;
-            box-shadow: 0 0 35px var(--primary-glow), inset 0 0 15px rgba(0, 212, 255, 0.05);
-            backdrop-filter: blur(16px);
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .mic-label {
-            font-family: 'Sora', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.25em;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            opacity: 0.35;
-        }
-
-        .mic-label:hover {
-            opacity: 0.85;
-        }
-
-        .mic-halo {
-            position: absolute;
-            border-radius: 50%;
-            pointer-events: none;
-            border: 1px solid var(--primary-fixed);
-            opacity: 0;
-            transition: all 0.5s ease;
-        }
-
-        @keyframes pulse-ring {
-            0% { transform: scale(0.7); opacity: 0; }
-            50% { opacity: 0.45; }
-            100% { transform: scale(1.35); opacity: 0; }
-        }
-
-        .pulsing-ring-1 {
-            animation: pulse-ring 2.2s ease-out infinite;
-        }
-        .pulsing-ring-2 {
-            animation: pulse-ring 3.2s ease-out infinite 0.8s;
-        }
-
-        #mic-trigger {
-            position: relative;
-            z-index: 60;
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(14, 28, 45, 0.95) 0%, rgba(8, 16, 26, 0.95) 100%);
-            border: 1px solid var(--primary-fixed);
-            color: var(--primary-fixed);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 20px var(--primary-glow);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-        }
-
-        #mic-trigger:hover {
-            background: var(--primary-fixed);
-            color: #051424;
-            box-shadow: 0 0 30px var(--primary-fixed);
-            transform: scale(1.08);
-        }
-
-        #mic-trigger:active {
-            transform: scale(0.94);
-        }
-
-        #mic-trigger.muted {
-            border-color: #ff3355;
-            color: #ff3355;
-            box-shadow: 0 0 20px rgba(255, 51, 85, 0.4);
-            background: radial-gradient(circle, rgba(40, 10, 15, 0.95) 0%, rgba(20, 5, 8, 0.95) 100%);
-        }
-
-        #mic-trigger.muted:hover {
-            background: #ff3355;
-            color: #ffffff;
-            box-shadow: 0 0 28px #ff3355;
-        }
     </style>
 </head>
 <body>
-    <div id="neural-core-container">
+    <div id="orb-container">
         <!-- Orb Wrapper for centering the sphere in the upper half of the window -->
         <div id="orb-wrapper">
-            <!-- Central Neural Sphere -->
+            <!-- Reactive sphere -->
             <canvas id="sphere-canvas"></canvas>
             <!-- Ambient Halo — rendered AFTER canvas so z-index:1 sits behind canvas z-index:10 -->
             <div class="ambient-glow" id="ambient-halo"></div>
         </div>
 
-        <!-- Left Synaptic Stats Overlay -->
-        <div id="synaptic-stats" class="font-mono">
-            <div class="flex flex-col items-start">
-                <span class="opacity-50 text-[8px] tracking-widest">Core Sync</span>
-                <span id="stat-sync" class="font-bold text-sm mt-0.5">99.2%</span>
-            </div>
-            <div class="flex flex-col items-start">
-                <span class="opacity-50 text-[8px] tracking-widest">Synaptic Load</span>
-                <span id="stat-load" class="font-bold text-sm mt-0.5">8 ms</span>
-            </div>
-        </div>
-
-        <!-- Bottom Capsule Mic Control Bar (Replacing horizontal write bar!) -->
-        <div id="bottom-mic-panel">
-            <div class="mic-capsule" id="mic-capsule-border">
-                <!-- MIC ON Label -->
-                <button id="lbl-mic-on" onclick="setMuteFromWeb(false)" class="mic-label px-2 py-2 text-[var(--primary-fixed)]">
-                    Mic On
-                </button>
-                
-                <!-- Circular Pulse Trigger -->
-                <div class="relative flex items-center justify-center w-[74px] h-[74px]">
-                    <div class="absolute w-[96px] h-[96px] bg-[var(--primary-fixed)]/20 rounded-full mic-halo pulsing-ring-1" id="ring-1"></div>
-                    <div class="absolute w-[78px] h-[78px] bg-[var(--primary-fixed)]/15 rounded-full mic-halo pulsing-ring-2" id="ring-2"></div>
-                    <button id="mic-trigger" onclick="onMicTriggerClick()">
-                        <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;" id="mic-icon">mic</span>
-                    </button>
-                </div>
-                
-                <!-- MIC MUTED Label -->
-                <button id="lbl-mic-muted" onclick="setMuteFromWeb(true)" class="mic-label px-2 py-2 text-[#ff3355]">
-                    Mic Muted
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- Qt WebChannel Bridging -->
@@ -310,18 +132,9 @@
             console.log("Not in Qt WebEngine environment, running standalone.");
         }
 
-        const root = document.documentElement;
         const canvas = document.getElementById('sphere-canvas');
         const ctx = canvas.getContext('2d');
-        const coreContainer = document.getElementById('neural-core-container');
         const orbWrapper = document.getElementById('orb-wrapper');
-        const micBtn = document.getElementById('mic-trigger');
-        const micIcon = document.getElementById('mic-icon');
-        const ring1 = document.getElementById('ring-1');
-        const ring2 = document.getElementById('ring-2');
-        const lblOn = document.getElementById('lbl-mic-on');
-        const lblMuted = document.getElementById('lbl-mic-muted');
-        const capsuleBorder = document.getElementById('mic-capsule-border');
 
         let isMuted = false;
         let baseIntensity = 1.0;
@@ -331,10 +144,10 @@
         let currentState = "LISTENING"; // LISTENING, THINKING, SPEAKING, MUTED
         let currentVolume = 0.0;
         let themeColors = {
-            PRI: '#f59e0b',
-            PRI_DIM: '#78350f',
-            TEXT: '#fde68a',
-            BG: '#0c0a00'
+            PRI: '#00e5ff',
+            PRI_DIM: '#0ea5e9',
+            TEXT: '#67e8f9',
+            BG: '#020b12'
         };
 
         const NODE_COUNT = 90;
@@ -352,7 +165,7 @@
                 this.color = themeColors.PRI;
                 this.pulse = Math.random() * Math.PI * 2;
                 this.pulseSpeed = 0.03 + Math.random() * 0.06;
-                this.synapticFiring = 0;
+                this.nodePulse = 0;
                 this.randomizeColor();
             }
 
@@ -374,7 +187,7 @@
                 else if (currentState === "MUTED") speedMultiplier = 0.25;
 
                 this.pulse += this.pulseSpeed * speedMultiplier;
-                if (this.synapticFiring > 0) this.synapticFiring -= 0.04;
+                if (this.nodePulse > 0) this.nodePulse -= 0.04;
 
                 let x = radius * Math.sin(this.phi) * Math.cos(this.theta);
                 let y = radius * Math.sin(this.phi) * Math.sin(this.theta);
@@ -395,7 +208,7 @@
 
             draw(ctx, centerX, centerY, intensity) {
                 const scale = (this.z + sphereRadius) / (sphereRadius * 2) * 0.75 + 0.25;
-                const firingBoost = this.synapticFiring * 4.0;
+                const firingBoost = this.nodePulse * 4.0;
                 const opacity = scale * (0.4 + Math.sin(this.pulse) * 0.25) * intensity;
 
                 ctx.beginPath();
@@ -404,10 +217,10 @@
                 
                 ctx.arc(centerX + this.x, centerY + this.y, radius, 0, Math.PI * 2);
                 ctx.fillStyle = this.color;
-                ctx.globalAlpha = Math.min(1.0, opacity + this.synapticFiring);
+                ctx.globalAlpha = Math.min(1.0, opacity + this.nodePulse);
                 ctx.fill();
 
-                if (scale > 0.6 || this.synapticFiring > 0.1) {
+                if (scale > 0.6 || this.nodePulse > 0.1) {
                     ctx.shadowBlur = (15 + firingBoost * 10) * intensity;
                     ctx.shadowColor = this.color;
                     ctx.fill();
@@ -445,7 +258,7 @@
             setTimeout(() => ripple.remove(), 1500);
 
             nodes.forEach(n => {
-                if (Math.random() > 0.6) n.synapticFiring = 0.9;
+                if (Math.random() > 0.6) n.nodePulse = 0.9;
             });
         }
 
@@ -563,7 +376,7 @@
                             ctx.lineWidth = 3.5;
                             ctx.globalAlpha = opacity * 2.5;
                             ctx.stroke();
-                            nodes[i].synapticFiring = 0.7;
+                            nodes[i].nodePulse = 0.7;
                         }
                     }
                 }
@@ -571,10 +384,6 @@
 
             nodes.sort((a, b) => a.z - b.z);
             nodes.forEach(node => node.draw(ctx, centerX, centerY, intensity));
-
-            // Stats
-            document.getElementById('stat-sync').textContent = (currentState === "THINKING" ? (99.4 + Math.random() * 0.5) : (98.8 + Math.random() * 0.8)).toFixed(1) + '%';
-            document.getElementById('stat-load').textContent = (currentState === "THINKING" ? Math.floor(2 + Math.random() * 4) : (currentState === "MUTED" ? '0' : Math.floor(6 + Math.random() * 7))) + ' ms';
 
             // Particles
             if (currentState !== "MUTED") {
@@ -587,60 +396,20 @@
             requestAnimationFrame(animate);
         }
 
-        // Click actions
-        function onMicTriggerClick() {
-            if (pyBridge) {
-                pyBridge.toggle_mute();
-            }
-        }
-
-        function setMuteFromWeb(mute) {
-            if (isMuted !== mute) {
-                onMicTriggerClick();
-            }
-        }
-
         // Exposed API called by Python to update UI state
         window.updateState = function(state) {
             currentState = state;
             console.log("State updated to: " + state);
 
-            const micBtn = document.getElementById('mic-trigger');
-            const micIcon = document.getElementById('mic-icon');
-            const ring1 = document.getElementById('ring-1');
-            const ring2 = document.getElementById('ring-2');
-            const lblOn = document.getElementById('lbl-mic-on');
-            const lblMuted = document.getElementById('lbl-mic-muted');
-
             if (state === "MUTED") {
                 isMuted = true;
-                micBtn.classList.add('muted');
-                micIcon.textContent = 'mic_off';
-                ring1.style.opacity = '0';
-                ring2.style.opacity = '0';
                 baseIntensity = 0.6;
-
-                // Pill UI labels styling
-                lblMuted.style.opacity = '1.0';
-                lblMuted.style.textShadow = '0 0 12px rgba(255, 51, 85, 0.8)';
-                lblOn.style.opacity = '0.35';
-                lblOn.style.textShadow = 'none';
             } else {
                 isMuted = false;
-                micBtn.classList.remove('muted');
-                micIcon.textContent = 'mic';
-                ring1.style.opacity = '1';
-                ring2.style.opacity = '1';
                 baseIntensity = 1.0;
                 if (state === "SPEAKING") {
                     baseIntensity = 1.2;
                 }
-
-                // Pill UI labels styling
-                lblOn.style.opacity = '1.0';
-                lblOn.style.textShadow = '0 0 12px var(--primary-glow)';
-                lblMuted.style.opacity = '0.35';
-                lblMuted.style.textShadow = 'none';
             }
         };
 
@@ -649,25 +418,14 @@
             currentVolume = level;
             const halo = document.getElementById('ambient-halo');
 
-            // Pulsate rings in capsule based on speaking level
             if (currentState === "SPEAKING" && !isMuted) {
-                const ringScale1 = 1.0 + level * 0.45;
-                const ringScale2 = 1.0 + level * 0.25;
-                ring1.style.transform = `scale(${ringScale1})`;
-                ring2.style.transform = `scale(${ringScale2})`;
-                
-                // Pulsate background ambient glow (aura) in real-time!
-                // IMPORTANT: keep translate(-50%,-50%) so the halo stays centered on orb
                 if (halo) {
-                    const scale = 1.0 + level * 0.65; // expand up to 65% larger
-                    const opacity = 0.12 + level * 0.22; // brighten the aura with speaking volume
+                    const scale = 1.0 + level * 0.65;
+                    const opacity = 0.12 + level * 0.22;
                     halo.style.transform = `translate(-50%, -50%) scale(${scale})`;
                     halo.style.background = `radial-gradient(circle, ${hexToRgba(themeColors.PRI, opacity)} 0%, transparent 70%)`;
                 }
             } else {
-                ring1.style.transform = `none`;
-                ring2.style.transform = `none`;
-                
                 if (halo) {
                     halo.style.transform = `translate(-50%, -50%)`;
                     halo.style.background = `radial-gradient(circle, ${hexToRgba(themeColors.PRI, 0.2)} 0%, transparent 70%)`;
@@ -679,9 +437,9 @@
         // Exposed API to adapt themes dynamically in real time
         window.setThemeColors = function(colors) {
             themeColors = {
-                PRI: colors.PRI || '#00d4ff',
-                PRI_DIM: colors.PRI_DIM || '#005f77',
-                TEXT: colors.TEXT || '#7aeeff',
+                PRI: colors.PRI || '#00e5ff',
+                PRI_DIM: colors.PRI_DIM || '#0ea5e9',
+                TEXT: colors.TEXT || '#67e8f9',
                 BG: colors.BG || '#050c14'
             };
 
@@ -689,24 +447,8 @@
             document.documentElement.style.setProperty('--primary-fixed', themeColors.PRI);
             document.documentElement.style.setProperty('--primary-fixed-dim', themeColors.PRI_DIM);
             document.documentElement.style.setProperty('--primary-glow', hexToRgba(themeColors.PRI, 0.4));
-            document.documentElement.style.setProperty('--primary-ring-1-bg', hexToRgba(themeColors.PRI, 0.2));
-            document.documentElement.style.setProperty('--primary-ring-2-bg', hexToRgba(themeColors.PRI, 0.15));
 
-            // Dynamic capsule background matching theme background with 0.85 opacity!
-            const capsuleBg = hexToRgba(themeColors.BG, 0.85);
-            document.documentElement.style.setProperty('--capsule-bg', capsuleBg);
-
-            // Apply theme changes to widgets
             document.getElementById('ambient-halo').style.background = `radial-gradient(circle, ${hexToRgba(themeColors.PRI, 0.2)} 0%, transparent 70%)`;
-            document.getElementById('synaptic-stats').style.color = themeColors.PRI;
-            
-            // Capsule borders and labels
-            capsuleBorder.style.borderColor = hexToRgba(themeColors.PRI, 0.3);
-            lblOn.style.color = themeColors.PRI;
-
-            if (!isMuted) {
-                lblOn.style.textShadow = `0 0 12px ${hexToRgba(themeColors.PRI, 0.6)}`;
-            }
 
             nodes.forEach(node => node.randomizeColor());
         };

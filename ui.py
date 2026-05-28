@@ -1,10 +1,10 @@
-"""ui.py — 100% Custom Gold-Themed Dynamic Bento PyQt6 User Interface for JARVIS.
+"""ui.py — 100% Custom Cyan-Themed Dynamic Bento PyQt6 User Interface for JARVIS.
 
 Fully optimized HUD layouts:
-- Background WebGL reactive Particle Orb covering the screen.
+- Background WebGL reactive Particle Orb.
 - Floating transparent digital clock at the top-right corner.
 - Organized Bento grid dashboard aligned perfectly at the bottom half.
-- Centered speech captions at the bottom.
+- Centered chat input and speech captions at the bottom.
 """
 from __future__ import annotations
 import sys
@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QComboBox, QCheckBox, QGraphicsDropShadowEffect
 )
 from PyQt6.QtCore import Qt, QUrl, pyqtSignal, pyqtSlot, QObject, QTimer, QSize
-from PyQt6.QtGui import QFont, QColor, QIcon, QMouseEvent
+from PyQt6.QtGui import QFont, QColor, QIcon, QMouseEvent, QPalette
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebChannel import QWebChannel
 
@@ -37,8 +37,8 @@ _BA_TZ = timezone(timedelta(hours=-5))
 # Themes Configuration
 THEMES = {
     "cyan": {
-        "PRI": "#00d4ff", "PRI_DIM": "#005f77", "BG": "#050c14", 
-        "PANEL": "rgba(10, 22, 32, 0.7)", "BORDER": "rgba(0, 212, 255, 0.45)", "TEXT": "#7aeeff"
+        "PRI": "#00e5ff", "PRI_DIM": "#0ea5e9", "BG": "#020b12",
+        "PANEL": "rgba(3, 18, 30, 0.70)", "BORDER": "rgba(0, 217, 255, 0.45)", "TEXT": "#67e8f9"
     },
     "green": {
         "PRI": "#00ff88", "PRI_DIM": "#006633", "BG": "#040e08", 
@@ -52,10 +52,6 @@ THEMES = {
         "PRI": "#a855f7", "PRI_DIM": "#5b21b6", "BG": "#07030f", 
         "PANEL": "rgba(15, 6, 24, 0.7)", "BORDER": "rgba(168, 85, 247, 0.45)", "TEXT": "#c084fc"
     },
-    "gold": {
-        "PRI": "#f59e0b", "PRI_DIM": "#78350f", "BG": "#0f0a02", 
-        "PANEL": "rgba(35, 28, 10, 0.70)", "BORDER": "rgba(245, 158, 11, 0.45)", "TEXT": "#fde68a"
-    },
     "white": {
         "PRI": "#e2e8f0", "PRI_DIM": "#64748b", "BG": "#050a14", 
         "PANEL": "rgba(12, 22, 38, 0.7)", "BORDER": "rgba(226, 232, 240, 0.45)", "TEXT": "#cbd5e1"
@@ -63,19 +59,19 @@ THEMES = {
 }
 
 # Theme Tokens
-C_PRI = "#f59e0b"
-C_PRI_DIM = "#78350f"
-C_BG = "#0f0a02"
-C_PANEL = "rgba(35, 28, 10, 0.70)"
-C_BORDER = "rgba(245, 158, 11, 0.45)"
-C_TEXT = "#fde68a"
+C_PRI = "#00e5ff"
+C_PRI_DIM = "#0ea5e9"
+C_BG = "#020b12"
+C_PANEL = "rgba(3, 18, 30, 0.70)"
+C_BORDER = "rgba(0, 217, 255, 0.45)"
+C_TEXT = "#67e8f9"
 
 GREEN = "#00ff88"
 RED = "#ff3b30"
 
 def apply_theme_tokens(theme_name: str):
     global C_PRI, C_PRI_DIM, C_BG, C_PANEL, C_BORDER, C_TEXT
-    t = THEMES.get(theme_name.lower(), THEMES["gold"])
+    t = THEMES.get(theme_name.lower(), THEMES["cyan"])
     C_PRI = t["PRI"]
     C_PRI_DIM = t["PRI_DIM"]
     C_BG = t["BG"]
@@ -85,10 +81,10 @@ def apply_theme_tokens(theme_name: str):
 
 try:
     from memory.config_manager import load_api_keys
-    _theme_name = load_api_keys().get("jarvis_theme", "gold")
+    _theme_name = load_api_keys().get("jarvis_theme", "cyan")
     apply_theme_tokens(_theme_name)
 except Exception:
-    apply_theme_tokens("gold")
+    apply_theme_tokens("cyan")
 
 
 class WebBridge(QObject):
@@ -354,7 +350,7 @@ class SpotifyWidget(QWidget):
             self.lbl_title.setStyleSheet(f"font-weight: bold; font-size: 11px; letter-spacing: 2px; color: {C_PRI}; border: none; background: transparent;")
             self.lbl_artist.setStyleSheet(f"font-size: 11px; color: {C_PRI_DIM}; border: none; background: transparent;")
             for btn, icon, clr in self.buttons_list:
-                btn.setStyleSheet(f"QPushButton {{ background: rgba(245,158,11,0.08); border: 1px solid {C_BORDER}; border-radius: 15px; }} QPushButton:hover {{ background: rgba(245,158,11,0.2); }}")
+                btn.setStyleSheet(f"QPushButton {{ background: rgba(0,217,255,0.08); border: 1px solid {C_BORDER}; border-radius: 15px; }} QPushButton:hover {{ background: rgba(0,229,255,0.2); }}")
 
 
 class SystemWidget(QWidget):
@@ -536,7 +532,7 @@ class FileDropZone(QWidget):
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
-            self.setStyleSheet(f"QWidget {{ background: rgba(245,158,11,0.15); border: 2px dashed {C_PRI}; border-radius: 10px; }}")
+            self.setStyleSheet(f"QWidget {{ background: rgba(0,217,255,0.15); border: 2px dashed {C_PRI}; border-radius: 10px; }}")
 
     def dragLeaveEvent(self, event):
         self.update_style()
@@ -731,7 +727,7 @@ class DeviceSettingsDialog(QDialog):
                     self.cmb_voice.setCurrentIndex(idx)
                     break
                     
-            theme = cfg.get("jarvis_theme", "gold")
+            theme = cfg.get("jarvis_theme", "cyan")
             idx = self.cmb_theme.findData(theme)
             if idx >= 0:
                 self.cmb_theme.setCurrentIndex(idx)
@@ -991,10 +987,35 @@ class MainWindow(QMainWindow):
         # Clean floating digital Clock Widget at top-right corner
         self.clock_w = ClockWidget(self.central_widget)
         
-        # Dedicated Holographic Closed Captions Speech Area (Single centered line)
+        # Dedicated speech caption area.
         self.txt_console = QLabel(self.central_widget)
         self.txt_console.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.txt_console.setWordWrap(True)
+
+        # Text input uses the same command callback as transcribed voice.
+        self.chat_container = QWidget(self.central_widget)
+        self.chat_container.setObjectName("ChatBar")
+        self.chat_layout = QHBoxLayout(self.chat_container)
+        self.chat_layout.setContentsMargins(14, 8, 8, 8)
+        self.chat_layout.setSpacing(8)
+
+        self.txt_chat_input = QLineEdit(self.chat_container)
+        self.txt_chat_input.setPlaceholderText("Escribele a JARVIS...")
+        self.txt_chat_input.returnPressed.connect(self._send_chat_text)
+
+        self.btn_chat_send = QPushButton(self.chat_container)
+        self.btn_chat_send.setFixedSize(36, 36)
+        self.btn_chat_send.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_chat_send.clicked.connect(self._send_chat_text)
+
+        self.chat_layout.addWidget(self.txt_chat_input, 1)
+        self.chat_layout.addWidget(self.btn_chat_send)
+
+        self.chat_glow = QGraphicsDropShadowEffect(self.chat_container)
+        self.chat_glow.setBlurRadius(26)
+        self.chat_glow.setOffset(0, 0)
+        self.chat_glow.setColor(QColor(C_PRI))
+        self.chat_container.setGraphicsEffect(self.chat_glow)
         
         # Force Close flag and System Tray initialization
         self._force_close = False
@@ -1008,7 +1029,7 @@ class MainWindow(QMainWindow):
     def update_theme_styles(self):
         self.central_widget.setStyleSheet(f"""
             QWidget#centralWidget {{
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(28, 21, 6, 0.90), stop:1 rgba(10, 7, 2, 0.90));
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(3, 18, 30, 0.90), stop:1 rgba(1, 7, 14, 0.92));
                 border: 2.2px solid {C_PRI};
                 border-radius: 20px;
             }}
@@ -1018,9 +1039,46 @@ class MainWindow(QMainWindow):
         for btn, icon, cb in self.head_buttons:
             if HAS_QTA:
                 btn.setIcon(qta.icon(icon, color=C_PRI_DIM))
-            btn.setStyleSheet(f"QPushButton {{ background: transparent; border: 1px solid rgba(120,53,15,0.35); border-radius: 14px; }} QPushButton:hover {{ background: rgba(245,158,11,0.1); border-color: {C_PRI}; }}")
+            btn.setStyleSheet(f"QPushButton {{ background: transparent; border: 1px solid rgba(14,165,233,0.35); border-radius: 14px; }} QPushButton:hover {{ background: rgba(0,217,255,0.1); border-color: {C_PRI}; }}")
             
         self.txt_console.setStyleSheet(f"QLabel {{ color: {C_PRI}; font-weight: bold; font-size: 15px; background: transparent; }}")
+        self.chat_glow.setColor(QColor(C_PRI))
+        chat_palette = self.txt_chat_input.palette()
+        chat_palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(C_TEXT))
+        self.txt_chat_input.setPalette(chat_palette)
+        self.chat_container.setStyleSheet(f"""
+            QWidget {{
+                background: rgba(2, 11, 18, 0.70);
+                border: 1px solid {C_BORDER};
+                border-radius: 22px;
+            }}
+            QLineEdit {{
+                background: transparent;
+                border: none;
+                color: white;
+                selection-background-color: {C_PRI_DIM};
+                padding: 0 4px;
+                font-size: 14px;
+                font-weight: 600;
+            }}
+            QPushButton {{
+                background: rgba(0, 229, 255, 0.10);
+                border: 1px solid {C_BORDER};
+                border-radius: 18px;
+            }}
+            QPushButton:hover {{
+                background: rgba(0, 229, 255, 0.24);
+                border-color: {C_PRI};
+            }}
+            QPushButton:pressed {{
+                background: {C_PRI};
+            }}
+        """)
+        if HAS_QTA:
+            self.btn_chat_send.setIcon(qta.icon('fa5s.paper-plane', color=C_PRI))
+            self.btn_chat_send.setText("")
+        else:
+            self.btn_chat_send.setText(">")
         
         self.spotify_w.update_style()
         self.system_w.update_style()
@@ -1043,21 +1101,38 @@ class MainWindow(QMainWindow):
         # Position digital Clock floating at top-right
         self.clock_w.setGeometry(W - 260, 50, 240, 70)
         
-        # Position background Particle Orb Web capsule
+        # Position background Particle Orb area.
         self.orb.setGeometry(0, 45, W, H - 45)
         
         # Position centered continuous speech line at bottom of HUD
         self.txt_console.setGeometry(30, H - 60, W - 60, 45)
+
+        chat_w = min(720, max(360, W - 180))
+        chat_h = 52
+        chat_x = (W - chat_w) // 2
+        chat_y = H - 118
+        self.chat_container.setGeometry(chat_x, chat_y, chat_w, chat_h)
         
-        # Bento overlay container Y starts lower and ends exactly flush on top of the subtitles (gap-free!)
+        # Bento overlay container stays above the chat input and speech subtitles.
         bh = H // 3 + 30   # bottom-third height, lower widgets
-        by = H - bh - 60   # positioned flush directly above speech subtitles
+        by = H - bh - 128
         self.bento_container.setGeometry(15, by, W - 30, bh)
         
         self.orb.lower()
         self.bento_container.raise_()
+        self.chat_container.raise_()
         self.txt_console.raise_()
         self.clock_w.raise_()
+
+    def _send_chat_text(self):
+        text = self.txt_chat_input.text().strip()
+        if not text:
+            return
+
+        self.txt_chat_input.clear()
+        self.txt_console.setText(f"TU: {text}")
+        if self.ui.on_text_command:
+            self.ui.on_text_command(text)
 
     def _open_settings(self):
         dialog = DeviceSettingsDialog(self)
