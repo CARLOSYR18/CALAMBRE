@@ -169,9 +169,11 @@ try:
 except ImportError:
     browser_control = None
 try:
-    from actions.visual_click import visual_click
+    from actions.visual_click import visual_click, exam_answer_and_click, exam_solve_all
 except ImportError:
     visual_click = None
+    exam_answer_and_click = None
+    exam_solve_all = None
 try:
     from actions.file_controller   import file_controller
 except ImportError:
@@ -639,6 +641,31 @@ TOOL_DECLARATIONS = [
                 "element_description": {"type": "STRING", "description": "Descripción clara de lo que quieres cliquear (ej: 'botón de enviar', 'ícono de la papelera')."}
             },
             "required": ["element_description"]
+        }
+    },
+    {
+        "name": "exam_answer_and_click",
+        "description": "Analiza la pantalla, detecta la pregunta actual visible, determina la respuesta correcta con IA y hace clic en ella automáticamente. Usar cuando el usuario diga: 'responde la pregunta', 'marca la correcta', 'contesta esto'.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "context": {"type": "STRING", "description": "Materia o contexto adicional del examen (opcional)"}
+            },
+            "required": []
+        }
+    },
+    {
+        "name": "exam_solve_all",
+        "description": "Resuelve TODAS las preguntas de un examen o formulario automáticamente, avanzando pregunta por pregunta. Usar cuando el usuario diga: 'resuelve todo el examen', 'responde todas las preguntas', 'haz todo el examen solo'.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "max_questions": {"type": "INTEGER", "description": "Máximo de preguntas a responder (default: 50)"},
+                "delay_between": {"type": "NUMBER", "description": "Segundos entre preguntas (default: 2.5)"},
+                "next_button_text": {"type": "STRING", "description": "Texto del botón siguiente (opcional)"},
+                "context": {"type": "STRING", "description": "Materia o contexto del examen (opcional)"}
+            },
+            "required": []
         }
     },
     {
@@ -2445,6 +2472,14 @@ class JarvisLive:
 
             elif name == "visual_click":
                 r = await loop.run_in_executor(_TOOL_EXECUTOR, lambda: visual_click(parameters=args, player=self.ui))
+                result = r or "Done."
+
+            elif name == "exam_answer_and_click":
+                r = await loop.run_in_executor(_TOOL_EXECUTOR, lambda: exam_answer_and_click(parameters=args, player=self.ui))
+                result = r or "Done."
+
+            elif name == "exam_solve_all":
+                r = await loop.run_in_executor(_TOOL_EXECUTOR, lambda: exam_solve_all(parameters=args, player=self.ui))
                 result = r or "Done."
 
 

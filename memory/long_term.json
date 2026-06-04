@@ -62,6 +62,15 @@
     },
     "current_time": {
       "value": "21:27 PM"
+    },
+    "exam_score": {
+      "value": "12/20 in Partial Evaluation T04"
+    },
+    "exam_context": {
+      "value": "TALLER DE DESARROLLO DE APLICACIONES CON MACHINE LEARNING"
+    },
+    "name": {
+      "value": "Carlos"
     }
   }
 }

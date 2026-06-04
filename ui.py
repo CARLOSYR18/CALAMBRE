@@ -899,6 +899,117 @@ class DeviceSettingsDialog(QDialog):
         """)
 
 
+class MiniBar(QWidget):
+    """Floating pill widget — shown when JARVIS is 'minimized'.
+    Only a slim transparent input bar, no background.
+    Double-click anywhere on it to restore the full window.
+    """
+    double_clicked = pyqtSignal()
+
+    def __init__(self, main_window, parent=None):
+        super().__init__(parent)
+        self._win = main_window
+        self._drag_pos = None
+
+        # Frameless, always-on-top, no taskbar entry, transparent background
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint |
+            Qt.WindowType.WindowStaysOnTopHint |
+            Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+
+        # Fixed pill size  ‑‑  wide enough to type, short enough to be discrete
+        self.setFixedSize(380, 46)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(12, 6, 8, 6)
+        layout.setSpacing(6)
+
+        # Keyboard / mic icon
+        self.lbl_icon = QLabel()
+        if HAS_QTA:
+            self.lbl_icon.setPixmap(qta.icon('fa5s.keyboard', color=C_PRI).pixmap(18, 18))
+        else:
+            self.lbl_icon.setText("⌨")
+        self.lbl_icon.setStyleSheet("background: transparent; border: none;")
+        layout.addWidget(self.lbl_icon)
+
+        self.txt_input = QLineEdit()
+        self.txt_input.setPlaceholderText("Escríbele a JARVIS…")
+        self.txt_input.returnPressed.connect(self._send)
+        layout.addWidget(self.txt_input, 1)
+
+        self.btn_send = QPushButton()
+        self.btn_send.setFixedSize(30, 30)
+        self.btn_send.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_send.clicked.connect(self._send)
+        layout.addWidget(self.btn_send)
+
+        self._apply_style()
+
+    # ── style ──────────────────────────────────────────────────────────
+    def _apply_style(self):
+        self.setStyleSheet(f"""
+            QWidget {{
+                background: rgba(2, 11, 18, 0.82);
+                border: 1.5px solid {C_PRI};
+                border-radius: 23px;
+            }}
+            QLineEdit {{
+                background: transparent;
+                border: none;
+                color: white;
+                font-size: 13px;
+                font-weight: 600;
+            }}
+            QPushButton {{
+                background: rgba(0,229,255,0.10);
+                border: 1px solid {C_BORDER};
+                border-radius: 15px;
+            }}
+            QPushButton:hover {{
+                background: rgba(0,229,255,0.25);
+                border-color: {C_PRI};
+            }}
+        """)
+        if HAS_QTA:
+            self.btn_send.setIcon(qta.icon('fa5s.paper-plane', color=C_PRI))
+        else:
+            self.btn_send.setText(">")
+
+    def update_theme(self):
+        if HAS_QTA:
+            self.lbl_icon.setPixmap(qta.icon('fa5s.keyboard', color=C_PRI).pixmap(18, 18))
+        self._apply_style()
+
+    # ── send text ──────────────────────────────────────────────────────
+    def _send(self):
+        text = self.txt_input.text().strip()
+        if not text:
+            return
+        self.txt_input.clear()
+        if self._win.ui.on_text_command:
+            self._win.ui.on_text_command(text)
+
+    # ── double-click → restore full window ────────────────────────────
+    def mouseDoubleClickEvent(self, event):
+        self.double_clicked.emit()
+        event.accept()
+
+    # ── drag to reposition ─────────────────────────────────────────────
+    def mousePressEvent(self, event: QMouseEvent):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+        event.accept()
+
+    def mouseMoveEvent(self, event: QMouseEvent):
+        if self._drag_pos and event.buttons() == Qt.MouseButton.LeftButton:
+            self.move(event.globalPosition().toPoint() - self._drag_pos)
+        event.accept()
+
+
 class MainWindow(QMainWindow):
     _shutdown_sig = pyqtSignal()
 
@@ -1022,6 +1133,11 @@ class MainWindow(QMainWindow):
         self.tray_icon = None
         self._setup_tray_icon()
         
+        # ── Mini-bar (pill shown when main window is hidden) ──────────────
+        self.mini_bar = MiniBar(self)
+        self.mini_bar.double_clicked.connect(self._restore_from_mini)
+        self.mini_bar.hide()
+
         self.update_theme_styles()
         self._drag_pos = None
         self._shutdown_sig.connect(self._handle_shutdown)
@@ -1087,7 +1203,9 @@ class MainWindow(QMainWindow):
         self.files_panel.update_style()
         self.clock_w.update_style()
         self.weather_w.update_style()
-        
+        if hasattr(self, "mini_bar"):
+            self.mini_bar.update_theme()
+
         if hasattr(self, "orb"):
             self.orb.sync_theme()
 
@@ -1182,7 +1300,25 @@ class MainWindow(QMainWindow):
         self.tray_icon.activated.connect(self._on_tray_activated)
         self.tray_icon.show()
 
+    def _restore_from_mini(self):
+        """Called on double-click of the mini pill — shows full window."""
+        self.mini_bar.hide()
+        self.show_and_activate()
+
+    def _show_mini_bar(self):
+        """Position the pill near bottom-right corner of the screen, then show it."""
+        screen = QApplication.primaryScreen()
+        if screen:
+            geo = screen.availableGeometry()
+            x = geo.right() - self.mini_bar.width() - 20
+            y = geo.bottom() - self.mini_bar.height() - 20
+            self.mini_bar.move(x, y)
+        self.mini_bar.show()
+        self.mini_bar.raise_()
+
     def show_and_activate(self):
+        if hasattr(self, "mini_bar"):
+            self.mini_bar.hide()
         self.showNormal()
         self.activateWindow()
         self.raise_()
@@ -1200,6 +1336,7 @@ class MainWindow(QMainWindow):
         if reason in (QSystemTrayIcon.ActivationReason.DoubleClick, QSystemTrayIcon.ActivationReason.Trigger):
             if self.isVisible():
                 self.hide()
+                self._show_mini_bar()
             else:
                 self.show_and_activate()
 
@@ -1209,14 +1346,22 @@ class MainWindow(QMainWindow):
         else:
             event.ignore()
             self.hide()
+            self._show_mini_bar()
             if hasattr(self, "tray_icon") and self.tray_icon.isVisible():
                 from PyQt6.QtWidgets import QSystemTrayIcon
                 self.tray_icon.showMessage(
                     "JARVIS AI",
-                    "Sigo activo en segundo plano. Presiona Insert para hablar o haz doble clic aquí para mostrarme.",
+                    "Sigo activo. Doble clic en la barra para restaurarme.",
                     QSystemTrayIcon.MessageIcon.Information,
-                    3000
+                    2500
                 )
+
+    def changeEvent(self, event):
+        from PyQt6.QtCore import QEvent
+        if event.type() == QEvent.Type.WindowStateChange:
+            if self.isMinimized():
+                QTimer.singleShot(0, lambda: (self.hide(), self._show_mini_bar()))
+        super().changeEvent(event)
 
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.MouseButton.LeftButton:
